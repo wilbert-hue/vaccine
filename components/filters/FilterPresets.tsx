@@ -40,7 +40,7 @@ export function FilterPresets() {
   {
     id: 'top-markets',
     name: 'Top Markets',
-        description: 'Top 3 regions by 2023 market size',
+        description: 'Top 3 regions by 2023 market size (regions only)',
     icon: <Globe className="h-4 w-4" />,
         filters: topMarketFilters
   },
@@ -54,7 +54,7 @@ export function FilterPresets() {
       {
         id: 'emerging-markets',
         name: 'Emerging Markets',
-        description: 'Top 5 countries with highest CAGR',
+        description: 'Top 5 countries by CAGR (countries only)',
         icon: <Target className="h-4 w-4" />,
         filters: emergingMarketsFilters
       },
@@ -80,17 +80,7 @@ export function FilterPresets() {
     // Presets use the segments array, not advancedSegments
     ;(newFilters as any).advancedSegments = []
 
-    // If preset doesn't specify certain filters, keep current ones
-    if (!newFilters.geographies && filters.geographies.length > 0) {
-      newFilters.geographies = filters.geographies
-    }
-    if (!newFilters.segments && filters.segments.length > 0) {
-      newFilters.segments = filters.segments
-    }
-    if (!newFilters.segmentType && filters.segmentType) {
-      newFilters.segmentType = filters.segmentType
-    }
-
+    // Always apply preset geographies/segments when provided (don't merge stale selections)
     updateFilters(newFilters as FilterState)
   }
 

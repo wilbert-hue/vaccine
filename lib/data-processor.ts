@@ -1,5 +1,34 @@
 import type { DataRecord, FilterState, ChartDataPoint, HeatmapCell, ComparisonTableRow } from './types'
 
+const DEFAULT_REGION_TO_COUNTRIES: Record<string, string[]> = {
+  'North America': ['U.S.', 'Canada'],
+  'Europe': ['U.K.', 'Germany', 'Italy', 'France', 'Spain', 'Russia', 'Rest of Europe'],
+  'Asia Pacific': ['China', 'India', 'Japan', 'South Korea', 'ASEAN', 'Australia', 'Rest of Asia Pacific'],
+  'Latin America': ['Brazil', 'Argentina', 'Mexico', 'Rest of Latin America'],
+  'Middle East & Africa': ['GCC', 'South Africa', 'Rest of Middle East & Africa']
+}
+
+/**
+ * Map a country to its parent region for chart grouping only when the country
+ * is not explicitly selected (avoids collapsing 5 country picks into 1 region bar).
+ */
+export function resolveChartGeographyKey(
+  geography: string,
+  selectedGeographies: string[],
+  regionToCountries: Record<string, string[]> = DEFAULT_REGION_TO_COUNTRIES
+): string {
+  for (const [region, countries] of Object.entries(regionToCountries)) {
+    if (
+      countries.includes(geography) &&
+      selectedGeographies.includes(region) &&
+      !selectedGeographies.includes(geography)
+    ) {
+      return region
+    }
+  }
+  return geography
+}
+
 /**
  * Calculate proportional distribution shares for geographies based on "By Region" data.
  * When Global-level data needs to be distributed across selected geographies,
@@ -1004,13 +1033,7 @@ export function prepareGroupedBarData(
             }
           }
 
-          // Map child geography to parent if parent is selected
-          for (const [region, countries] of Object.entries(regionToCountriesStacked)) {
-            if (countries.includes(geography) && geographies.includes(region)) {
-              geography = region
-              break
-            }
-          }
+          geography = resolveChartGeographyKey(geography, geographies, regionToCountriesStacked)
 
           // Prevent double-counting: if this geography+segment has an aggregated record, skip leaf records
           if (aggregationLevel === null && geoSegmentAggregatedMap.has(geography)) {
@@ -1102,12 +1125,7 @@ export function prepareGroupedBarData(
             }
           }
 
-          for (const [region, countries] of Object.entries(regionToCountries)) {
-            if (countries.includes(record.geography) && geographies.includes(region)) {
-              mappedGeo = region
-              break
-            }
-          }
+          mappedGeo = resolveChartGeographyKey(mappedGeo, geographies, regionToCountries)
           key = mappedGeo
         } else if (viewMode === 'matrix') {
           key = `${record.geography}::${record.segment}`
@@ -1302,12 +1320,7 @@ export function prepareLineChartData(
           }
         }
 
-        for (const [region, countries] of Object.entries(regionToCountriesLine)) {
-          if (countries.includes(record.geography) && filters.geographies.includes(region)) {
-            mappedGeo = region
-            break
-          }
-        }
+        mappedGeo = resolveChartGeographyKey(mappedGeo, filters.geographies, regionToCountriesLine)
         key = mappedGeo
       } else if (viewMode === 'matrix') {
         // Lines represent geography-segment combinations
@@ -1909,15 +1922,7 @@ export function prepareIntelligentMultiLevelData(
         const selectedNonGlobal = geographies.filter(g => g !== 'Global')
         key = selectedNonGlobal[0] || record.geography
       } else {
-        // Map child geographies to parent if parent is selected
-        let mappedGeo = record.geography
-        for (const [region, countries] of Object.entries(regionToCountries)) {
-          if (countries.includes(record.geography) && geographies.includes(region)) {
-            mappedGeo = region
-            break
-          }
-        }
-        key = mappedGeo
+        key = resolveChartGeographyKey(record.geography, geographies, regionToCountries)
       }
     } else {
       key = record.geography

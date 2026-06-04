@@ -13,45 +13,82 @@ const regions = {
   "Middle East & Africa": ["GCC", "South Africa", "Rest of Middle East & Africa"]
 };
 
-// New segment definitions with market share splits (proportions within each segment type)
-const segmentTypes = {
-  "By Type": {
-    "Sub-Normothermic Perfusion (20–34°C)": 0.55,
-    "Warm or Normothermic Perfusion (35–37°C)": 0.45
+// Flat segment types: segment name -> market share within type
+const flatSegmentTypes = {
+  "By Adjuvant Type": {
+    "Aluminium & Calcium Based Adjuvants": 0.35,
+    "Emulsion Adjuvants": 0.25,
+    "Polymer-Based Adjuvants": 0.20,
+    "Liposome-Based Adjuvants": 0.12,
+    "Others (Saponin-Based Adjuvants, etc.)": 0.08
   },
-  "By Organ Type": {
-    "Liver": 0.35,
-    "Heart": 0.22,
-    "Lung": 0.18,
-    "Kidney": 0.15,
-    "Others (Pancreas, Small bowel / Intestine, Composite Tissues / Limb Perfusion (emerging use cases))": 0.10
+  "By Mechanisms of Action": {
+    "Vehicles": 0.55,
+    "Immunostimulant": 0.45
   },
-  "Application / Use Case": {
-    "Organ Preservation": 0.30,
-    "Viability Assessment": 0.25,
-    "Physiologic Transport": 0.20,
-    "Reconditioning Marginal Organs": 0.15,
-    "Others (Research Use / Protocol development)": 0.10
+  "By Vaccine Type": {
+    "Inactivated (Killed) Vaccines": 0.22,
+    "Live Attenuated Vaccines": 0.18,
+    "Recombinant Vaccines": 0.20,
+    "DNA/mRNA Vaccines": 0.15,
+    "Subunit Vaccines": 0.15,
+    "Vector-Based Vaccines": 0.10
+  },
+  "By Route of Administration": {
+    "Injectable": 0.75,
+    "Oral": 0.15,
+    "Intranasal": 0.10
+  },
+  "By Application": {
+    "Viral Diseases": 0.35,
+    "Bacterial Diseases": 0.30,
+    "Parasitic Diseases": 0.20,
+    "Fungal Diseases": 0.08,
+    "Others (Zoonotic Diseases, etc.)": 0.07
   },
   "By End User": {
-    "Hospitals & Clinics": 0.40,
-    "Specialty Clinic/Centers": 0.25,
-    "Transplant Centers": 0.25,
-    "Others (Research Institutes/Centers, Organ Procurement Organizations, etc.)": 0.10
+    "Veterinary Vaccine Manufacturers": 0.35,
+    "Veterinary Hospitals & Clinics": 0.30,
+    "Contract Research & Manufacturing Organizations": 0.20,
+    "Others (Academic & Research Institutes, etc.)": 0.15
   }
 };
 
-// Regional base values (USD Million) for 2021 - total market per region
-// Global Normothermic Machine Perfusion market ~$300M in 2021, growing ~12% CAGR
-const regionBaseValues = {
-  "North America": 120,
-  "Europe": 90,
-  "Asia Pacific": 50,
-  "Latin America": 20,
-  "Middle East & Africa": 15
+// Hierarchical segment: parent -> children shares (within parent)
+const hierarchicalSegmentTypes = {
+  "By Animal Type": {
+    "Livestock Animals": {
+      share: 0.65,
+      children: {
+        "Poultry": 0.28,
+        "Swine": 0.22,
+        "Cattle": 0.25,
+        "Sheep": 0.08,
+        "Aquaculture": 0.10,
+        "Others (Goats, etc.)": 0.07
+      }
+    },
+    "Companion Animals": {
+      share: 0.35,
+      children: {
+        "Dogs": 0.45,
+        "Cats": 0.35,
+        "Horses": 0.12,
+        "Other (Rabbits, etc.)": 0.08
+      }
+    }
+  }
 };
 
-// Country share within region (must sum to ~1.0)
+// Regional base values (USD Million) for 2021 - veterinary adjuvants / vaccines market
+const regionBaseValues = {
+  "North America": 145,
+  "Europe": 110,
+  "Asia Pacific": 75,
+  "Latin America": 28,
+  "Middle East & Africa": 22
+};
+
 const countryShares = {
   "North America": { "U.S.": 0.82, "Canada": 0.18 },
   "Europe": { "U.K.": 0.18, "Germany": 0.22, "Italy": 0.12, "France": 0.16, "Spain": 0.10, "Russia": 0.08, "Rest of Europe": 0.14 },
@@ -60,47 +97,70 @@ const countryShares = {
   "Middle East & Africa": { "GCC": 0.45, "South Africa": 0.25, "Rest of Middle East & Africa": 0.30 }
 };
 
-// Growth rates (CAGR) per region - slightly different for variety
 const regionGrowthRates = {
-  "North America": 0.115,
-  "Europe": 0.108,
-  "Asia Pacific": 0.145,
-  "Latin America": 0.125,
-  "Middle East & Africa": 0.118
+  "North America": 0.102,
+  "Europe": 0.095,
+  "Asia Pacific": 0.128,
+  "Latin America": 0.112,
+  "Middle East & Africa": 0.108
 };
 
-// Segment-specific growth multipliers (relative to regional base CAGR)
 const segmentGrowthMultipliers = {
-  "By Type": {
-    "Sub-Normothermic Perfusion (20–34°C)": 0.95,
-    "Warm or Normothermic Perfusion (35–37°C)": 1.07
+  "By Adjuvant Type": {
+    "Aluminium & Calcium Based Adjuvants": 0.95,
+    "Emulsion Adjuvants": 1.08,
+    "Polymer-Based Adjuvants": 1.12,
+    "Liposome-Based Adjuvants": 1.15,
+    "Others (Saponin-Based Adjuvants, etc.)": 1.18
   },
-  "By Organ Type": {
-    "Liver": 1.08,
-    "Heart": 1.05,
-    "Lung": 1.12,
-    "Kidney": 0.95,
-    "Others (Pancreas, Small bowel / Intestine, Composite Tissues / Limb Perfusion (emerging use cases))": 1.20
+  "By Mechanisms of Action": {
+    "Vehicles": 0.98,
+    "Immunostimulant": 1.06
   },
-  "Application / Use Case": {
-    "Organ Preservation": 0.92,
-    "Viability Assessment": 1.15,
-    "Physiologic Transport": 1.05,
-    "Reconditioning Marginal Organs": 1.18,
-    "Others (Research Use / Protocol development)": 1.10
+  "By Vaccine Type": {
+    "Inactivated (Killed) Vaccines": 0.96,
+    "Live Attenuated Vaccines": 1.02,
+    "Recombinant Vaccines": 1.10,
+    "DNA/mRNA Vaccines": 1.22,
+    "Subunit Vaccines": 1.08,
+    "Vector-Based Vaccines": 1.14
+  },
+  "By Route of Administration": {
+    "Injectable": 0.97,
+    "Oral": 1.10,
+    "Intranasal": 1.18
+  },
+  "By Animal Type": {
+    "Livestock Animals": 1.05,
+    "Poultry": 1.08,
+    "Swine": 1.04,
+    "Cattle": 1.02,
+    "Sheep": 0.98,
+    "Aquaculture": 1.15,
+    "Others (Goats, etc.)": 1.06,
+    "Companion Animals": 1.10,
+    "Dogs": 1.12,
+    "Cats": 1.14,
+    "Horses": 1.05,
+    "Other (Rabbits, etc.)": 1.08
+  },
+  "By Application": {
+    "Viral Diseases": 1.05,
+    "Bacterial Diseases": 1.02,
+    "Parasitic Diseases": 1.08,
+    "Fungal Diseases": 0.95,
+    "Others (Zoonotic Diseases, etc.)": 1.12
   },
   "By End User": {
-    "Hospitals & Clinics": 0.98,
-    "Specialty Clinic/Centers": 1.10,
-    "Transplant Centers": 1.08,
-    "Others (Research Institutes/Centers, Organ Procurement Organizations, etc.)": 1.05
+    "Veterinary Vaccine Manufacturers": 1.06,
+    "Veterinary Hospitals & Clinics": 1.02,
+    "Contract Research & Manufacturing Organizations": 1.10,
+    "Others (Academic & Research Institutes, etc.)": 1.04
   }
 };
 
-// Volume multiplier: units per USD Million (rough: ~500 units per $1M for perfusion devices)
-const volumePerMillionUSD = 480;
+const volumePerMillionUSD = 520;
 
-// Seeded pseudo-random for reproducibility
 let seed = 42;
 function seededRandom() {
   seed = (seed * 16807 + 0) % 2147483647;
@@ -129,75 +189,158 @@ function generateTimeSeries(baseValue, growthRate, roundFn) {
   return series;
 }
 
+function sumTimeSeries(seriesList) {
+  const result = {};
+  for (const year of years) {
+    result[year] = seriesList.reduce((sum, s) => sum + (s[year] || 0), 0);
+  }
+  return result;
+}
+
+function getGrowthMultiplier(segType, segName) {
+  const typeMultipliers = segmentGrowthMultipliers[segType];
+  if (!typeMultipliers) return 1;
+  return typeMultipliers[segName] ?? 1;
+}
+
+function buildFlatSegments(geoBase, geoGrowth, segType, segments, roundFn) {
+  const result = {};
+  for (const [segName, share] of Object.entries(segments)) {
+    const segGrowth = geoGrowth * getGrowthMultiplier(segType, segName);
+    const segBase = geoBase * share;
+    result[segName] = generateTimeSeries(segBase, segGrowth, roundFn);
+  }
+  return result;
+}
+
+function buildHierarchicalSegments(geoBase, geoGrowth, segType, hierarchy, roundFn) {
+  const result = {};
+  for (const [parentName, parentDef] of Object.entries(hierarchy)) {
+    const parentBase = geoBase * parentDef.share;
+    const parentGrowth = geoGrowth * getGrowthMultiplier(segType, parentName);
+    const parentNode = {};
+    const childSeriesList = [];
+
+    for (const [childName, childShare] of Object.entries(parentDef.children)) {
+      const childBase = parentBase * childShare;
+      const childGrowth = geoGrowth * getGrowthMultiplier(segType, childName);
+      const childSeries = generateTimeSeries(childBase, childGrowth, roundFn);
+      parentNode[childName] = childSeries;
+      childSeriesList.push(childSeries);
+    }
+
+    const parentTotals = sumTimeSeries(childSeriesList);
+    for (const year of years) {
+      parentNode[year] = roundFn(parentTotals[year]);
+    }
+    result[parentName] = parentNode;
+  }
+  return result;
+}
+
+function buildGeoSegments(geoBase, geoGrowth, roundFn) {
+  const segments = {};
+  for (const [segType, segDefs] of Object.entries(flatSegmentTypes)) {
+    segments[segType] = buildFlatSegments(geoBase, geoGrowth, segType, segDefs, roundFn);
+  }
+  for (const [segType, hierarchy] of Object.entries(hierarchicalSegmentTypes)) {
+    segments[segType] = buildHierarchicalSegments(geoBase, geoGrowth, segType, hierarchy, roundFn);
+  }
+  return segments;
+}
+
 function generateData(isVolume) {
   const data = {};
   const roundFn = isVolume ? roundToInt : roundTo1;
   const multiplier = isVolume ? volumePerMillionUSD : 1;
 
-  // Generate data for each region and country
+  const regionDataCache = {};
+
   for (const [regionName, countries] of Object.entries(regions)) {
     const regionBase = regionBaseValues[regionName] * multiplier;
     const regionGrowth = regionGrowthRates[regionName];
 
-    // Region-level data
-    data[regionName] = {};
-    for (const [segType, segments] of Object.entries(segmentTypes)) {
-      data[regionName][segType] = {};
-      for (const [segName, share] of Object.entries(segments)) {
-        const segGrowth = regionGrowth * segmentGrowthMultipliers[segType][segName];
-        const segBase = regionBase * share;
-        data[regionName][segType][segName] = generateTimeSeries(segBase, segGrowth, roundFn);
-      }
-    }
+    data[regionName] = buildGeoSegments(regionBase, regionGrowth, roundFn);
 
-    // Add "By Country" for each region
     data[regionName]["By Country"] = {};
     for (const country of countries) {
       const cShare = countryShares[regionName][country];
-      // Use a slight variation of region growth per country
       const countryGrowthVariation = 1 + (seededRandom() - 0.5) * 0.06;
       const countryBase = regionBase * cShare;
       const countryGrowth = regionGrowth * countryGrowthVariation;
       data[regionName]["By Country"][country] = generateTimeSeries(countryBase, countryGrowth, roundFn);
     }
 
-    // Country-level data
+    regionDataCache[regionName] = { base: regionBase, growth: regionGrowth, segments: data[regionName] };
+
     for (const country of countries) {
       const cShare = countryShares[regionName][country];
       const countryBase = regionBase * cShare;
       const countryGrowthVariation = 1 + (seededRandom() - 0.5) * 0.04;
       const countryGrowth = regionGrowth * countryGrowthVariation;
-
-      data[country] = {};
-      for (const [segType, segments] of Object.entries(segmentTypes)) {
-        data[country][segType] = {};
-        for (const [segName, share] of Object.entries(segments)) {
-          const segGrowth = countryGrowth * segmentGrowthMultipliers[segType][segName];
-          const segBase = countryBase * share;
-          // Add slight country-specific variation to segment share
-          const shareVariation = 1 + (seededRandom() - 0.5) * 0.1;
-          data[country][segType][segName] = generateTimeSeries(segBase * shareVariation, segGrowth, roundFn);
-        }
-      }
+      data[country] = buildGeoSegments(countryBase, countryGrowth, roundFn);
     }
+  }
+
+  // Global: aggregate regions for each segment
+  const globalBase = Object.values(regionBaseValues).reduce((a, b) => a + b, 0) * multiplier;
+  const globalGrowth = 0.105;
+  data["Global"] = buildGeoSegments(globalBase, globalGrowth, roundFn);
+
+  data["Global"]["By Region"] = {};
+  for (const regionName of Object.keys(regions)) {
+    const regionBase = regionBaseValues[regionName] * multiplier;
+    const regionGrowth = regionGrowthRates[regionName];
+    data["Global"]["By Region"][regionName] = generateTimeSeries(regionBase, regionGrowth, roundFn);
   }
 
   return data;
 }
 
-// Generate both datasets
+function buildSegmentationAnalysis() {
+  const analysis = { Global: {} };
+
+  for (const [segType, segments] of Object.entries(flatSegmentTypes)) {
+    analysis.Global[segType] = {};
+    for (const segName of Object.keys(segments)) {
+      analysis.Global[segType][segName] = {};
+    }
+  }
+
+  for (const [segType, hierarchy] of Object.entries(hierarchicalSegmentTypes)) {
+    analysis.Global[segType] = {};
+    for (const [parentName, parentDef] of Object.entries(hierarchy)) {
+      analysis.Global[segType][parentName] = {};
+      for (const childName of Object.keys(parentDef.children)) {
+        analysis.Global[segType][parentName][childName] = {};
+      }
+    }
+  }
+
+  analysis.Global["By Region"] = {};
+  for (const [region, countries] of Object.entries(regions)) {
+    analysis.Global["By Region"][region] = {};
+    for (const country of countries) {
+      analysis.Global["By Region"][region][country] = {};
+    }
+  }
+
+  return analysis;
+}
+
 seed = 42;
 const valueData = generateData(false);
 seed = 7777;
 const volumeData = generateData(true);
+const segmentationAnalysis = buildSegmentationAnalysis();
 
-// Write files
 const outDir = path.join(__dirname, 'public', 'data');
 fs.writeFileSync(path.join(outDir, 'value.json'), JSON.stringify(valueData, null, 2));
 fs.writeFileSync(path.join(outDir, 'volume.json'), JSON.stringify(volumeData, null, 2));
+fs.writeFileSync(path.join(outDir, 'segmentation_analysis.json'), JSON.stringify(segmentationAnalysis, null, 2));
 
-console.log('Generated value.json and volume.json successfully');
-console.log('Value geographies:', Object.keys(valueData).length);
-console.log('Volume geographies:', Object.keys(volumeData).length);
-console.log('Segment types:', Object.keys(valueData['North America']));
-console.log('Sample - North America, By Type:', JSON.stringify(valueData['North America']['By Type'], null, 2));
+console.log('Generated value.json, volume.json, and segmentation_analysis.json');
+console.log('Geographies:', Object.keys(valueData).length);
+console.log('Global segment types:', Object.keys(valueData.Global).join(', '));
+console.log('Sample By Adjuvant Type (Global 2021):', valueData.Global['By Adjuvant Type']['Aluminium & Calcium Based Adjuvants']['2021']);
+console.log('Sample By Animal Type hierarchy:', Object.keys(valueData.Global['By Animal Type']['Livestock Animals']).filter(k => !/^\d{4}$/.test(k)));

@@ -1,28 +1,57 @@
 {
   "Global": {
-    "By Type": {
-      "Sub-Normothermic Perfusion (20–34°C)": {},
-      "Warm or Normothermic Perfusion (35–37°C)": {}
+    "By Adjuvant Type": {
+      "Aluminium & Calcium Based Adjuvants": {},
+      "Emulsion Adjuvants": {},
+      "Polymer-Based Adjuvants": {},
+      "Liposome-Based Adjuvants": {},
+      "Others (Saponin-Based Adjuvants, etc.)": {}
     },
-    "By Organ Type": {
-      "Liver": {},
-      "Heart": {},
-      "Lung": {},
-      "Kidney": {},
-      "Others (Pancreas, Small bowel / Intestine, Composite Tissues / Limb Perfusion (emerging use cases))": {}
+    "By Mechanisms of Action": {
+      "Vehicles": {},
+      "Immunostimulant": {}
     },
-    "Application / Use Case": {
-      "Organ Preservation": {},
-      "Viability Assessment": {},
-      "Physiologic Transport": {},
-      "Reconditioning Marginal Organs": {},
-      "Others (Research Use / Protocol development)": {}
+    "By Vaccine Type": {
+      "Inactivated (Killed) Vaccines": {},
+      "Live Attenuated Vaccines": {},
+      "Recombinant Vaccines": {},
+      "DNA/mRNA Vaccines": {},
+      "Subunit Vaccines": {},
+      "Vector-Based Vaccines": {}
+    },
+    "By Route of Administration": {
+      "Injectable": {},
+      "Oral": {},
+      "Intranasal": {}
+    },
+    "By Application": {
+      "Viral Diseases": {},
+      "Bacterial Diseases": {},
+      "Parasitic Diseases": {},
+      "Fungal Diseases": {},
+      "Others (Zoonotic Diseases, etc.)": {}
     },
     "By End User": {
-      "Hospitals & Clinics": {},
-      "Specialty Clinic/Centers": {},
-      "Transplant Centers": {},
-      "Others (Research Institutes/Centers, Organ Procurement Organizations, etc.)": {}
+      "Veterinary Vaccine Manufacturers": {},
+      "Veterinary Hospitals & Clinics": {},
+      "Contract Research & Manufacturing Organizations": {},
+      "Others (Academic & Research Institutes, etc.)": {}
+    },
+    "By Animal Type": {
+      "Livestock Animals": {
+        "Poultry": {},
+        "Swine": {},
+        "Cattle": {},
+        "Sheep": {},
+        "Aquaculture": {},
+        "Others (Goats, etc.)": {}
+      },
+      "Companion Animals": {
+        "Dogs": {},
+        "Cats": {},
+        "Horses": {},
+        "Other (Rabbits, etc.)": {}
+      }
     },
     "By Region": {
       "North America": {
